@@ -3,8 +3,9 @@ from django.shortcuts import render
 from django.utils.text import slugify
 
 
-posts: dict[int, dict[str, str]] = {
-    0: {
+posts: list[dict] = [
+    {
+        'id': 0,
         'location': 'Остров отчаянья',
         'date': '30 сентября 1659 года',
         'category': 'travel',
@@ -15,7 +16,8 @@ posts: dict[int, dict[str, str]] = {
                 полумёртвым на берег этого проклятого острова,
                 который назвал островом Отчаяния.''',
     },
-    1: {
+    {
+        'id': 1,
         'location': 'Остров отчаянья',
         'date': '1 октября 1659 года',
         'category': 'not-my-day',
@@ -30,7 +32,8 @@ posts: dict[int, dict[str, str]] = {
                 построить баркас, на котором и выбрались бы из этого
                 гиблого места.''',
     },
-    2: {
+    {
+        'id': 2,
         'location': 'Остров отчаянья',
         'date': '25 октября 1659 года',
         'category': 'not-my-day',
@@ -41,31 +44,24 @@ posts: dict[int, dict[str, str]] = {
                 Весь этот день я хлопотал  около вещей: укрывал и
                 укутывал их, чтобы не испортились от дождя.''',
     },
-}
+]
+posts_by_id: dict[int, dict] = {post['id']: post for post in posts}
 
 
 def index(request):
-    return render(request, 'blog/index.html', {'posts': posts})
+    return render(request, 'blog/index.html', {'posts': posts_by_id})
 
 
 def post_detail(request, post_id):
-    if post_id not in posts:
+    if post_id not in posts_by_id:
         raise Http404("Пост не найден")
-    return render(
-        request,
-        'blog/detail.html',
-        {
-            'post_id': post_id,
-            'post': posts[post_id],
-            'category': posts[post_id]['category']
-        }
-    )
+    return render(request, 'blog/detail.html', {'post': posts_by_id[post_id]})
 
 
 def category_posts(request, category_slug):
     category_posts = [
-        id for id in posts
-        if slugify(posts[id]['category']) == category_slug
+        id for id in posts_by_id
+        if slugify(posts_by_id[id]['category']) == category_slug
     ]
     return render(
         request,
