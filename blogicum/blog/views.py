@@ -1,10 +1,10 @@
+from django.http import Http404
 from django.shortcuts import render
 from django.utils.text import slugify
 
 
-posts = [
-    {
-        'id': 0,
+posts: dict[int, dict[str, str]] = {
+    0: {
         'location': 'Остров отчаянья',
         'date': '30 сентября 1659 года',
         'category': 'travel',
@@ -15,8 +15,7 @@ posts = [
                 полумёртвым на берег этого проклятого острова,
                 который назвал островом Отчаяния.''',
     },
-    {
-        'id': 1,
+    1: {
         'location': 'Остров отчаянья',
         'date': '1 октября 1659 года',
         'category': 'not-my-day',
@@ -31,8 +30,7 @@ posts = [
                 построить баркас, на котором и выбрались бы из этого
                 гиблого места.''',
     },
-    {
-        'id': 2,
+    2: {
         'location': 'Остров отчаянья',
         'date': '25 октября 1659 года',
         'category': 'not-my-day',
@@ -43,32 +41,37 @@ posts = [
                 Весь этот день я хлопотал  около вещей: укрывал и
                 укутывал их, чтобы не испортились от дождя.''',
     },
-]
+}
 
 
 def index(request):
-    template = 'blog/index.html'
-    context = {'posts': posts}
-    return render(request, template, context)
+    return render(request, 'blog/index.html', {'posts': posts})
 
 
-def post_detail(request, id):
-    template = 'blog/detail.html'
-    context = {
-        'post': posts[id],
-        'category': posts[id]['category']
-    }
-    return render(request, template, context)
+def post_detail(request, post_id):
+    if post_id not in posts:
+        raise Http404("Пост не найден")
+    return render(
+        request,
+        'blog/detail.html',
+        {
+            'post_id': post_id,
+            'post': posts[post_id],
+            'category': posts[post_id]['category']
+        }
+    )
 
 
 def category_posts(request, category_slug):
-    template = 'blog/category.html'
     category_posts = [
-        post for post in posts
-        if slugify(post['category']) == category_slug
+        id for id in posts
+        if slugify(posts[id]['category']) == category_slug
     ]
-    context = {
-        'category_posts': category_posts,
-        'category': category_slug
-    }
-    return render(request, template, context)
+    return render(
+        request,
+        'blog/category.html',
+        {
+            'category_posts': category_posts,
+            'category': category_slug
+        }
+    )
